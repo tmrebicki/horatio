@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horatio sign-in</title>
+<p id="msg">Sending to your radio...</p>
+<script>
+  const query = new URLSearchParams(location.search);
+  const state = query.get("state") || "";
+  const [ip, nonce] = state.split("_");
+  const privateIp = /^(10\.\d{1,3}|192\.168|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}$/;
+
+  if (query.get("code") && nonce && privateIp.test(ip)) {
+    const params = new URLSearchParams({ code: query.get("code"), state: state });
+    location.replace(`http://${ip}:8888/callback?${params}`);
+  } else {
+    document.getElementById("msg").textContent = "Sign-in failed. Scan the code again.";
+  }
+</script>
